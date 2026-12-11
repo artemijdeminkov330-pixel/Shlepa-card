@@ -1,499 +1,1062 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
-    <title>Shlepa Card — карты лояльности</title>
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='%23E67E22'>💳</text></svg>">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='%23E67E22'>💳</text></svg>">
-    
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Shlepa Card — карты лояльности</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b4541c'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M7 14h18' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+<style>
+    :root {
+        --ink: #1c2230;
+        --ink-2: #434b5c;
+        --muted: #6b7280;
+        --line: #e2e5ea;
+        --line-soft: #eef0f3;
+        --bg: #f5f6f8;
+        --surface: #ffffff;
+        --accent: #b4541c;
+        --accent-hover: #97440f;
+        --danger: #b42318;
+        --radius: 8px;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
 
-        body {
-            background: #F8F6F2;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            padding: 20px 16px 32px;
-            color: #2C2C2C;
-        }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
 
-        .app {
-            max-width: 500px;
-            margin: 0 auto;
-        }
+    body {
+        margin: 0;
+        padding: 32px 16px 56px;
+        background: var(--bg);
+        color: var(--ink);
+        font: 14px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
 
-        /* шапка с логотипом */
-        .header {
-            margin-bottom: 28px;
-            text-align: center;
-        }
-        .logo-container {
-            display: inline-block;
-            background: #2C2420;
-            border-radius: 60px;
-            padding: 12px 28px;
-            margin-bottom: 16px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        }
-        .logo-text {
-            font-size: 28px;
-            font-weight: 800;
-            color: #FFA500;
-            letter-spacing: -0.5px;
-        }
-        .logo-sub {
-            font-size: 10px;
-            color: #B8956E;
-            letter-spacing: 1px;
-            margin-top: 4px;
-        }
-        .slogan {
-            font-size: 13px;
-            color: #B8956E;
-            font-weight: 400;
-            margin-top: 8px;
-        }
-        .lang-switch {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: #E67E22;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 40px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            z-index: 100;
-        }
-        @media (max-width: 550px) {
-            .lang-switch { top: 16px; right: 16px; padding: 6px 12px; font-size: 12px; }
-        }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
 
-        /* форма добавления */
-        .form-card {
-            background: white;
-            border-radius: 28px;
-            padding: 20px;
-            margin-bottom: 28px;
-            border: 1px solid #EFE8DF;
-        }
-        .field {
-            margin-bottom: 14px;
-        }
-        .field label {
-            font-size: 13px;
-            font-weight: 500;
-            color: #7F6E5D;
-            display: block;
-            margin-bottom: 6px;
-        }
-        .field input, .field textarea {
-            width: 100%;
-            padding: 12px 15px;
-            font-size: 15px;
-            border: 1px solid #E5DDD2;
-            border-radius: 24px;
-            background: #FFFFFF;
-            font-family: inherit;
-        }
-        .field input:focus, .field textarea:focus {
-            outline: none;
-            border-color: #E67E22;
-            box-shadow: 0 0 0 3px rgba(230,126,34,0.08);
-        }
-        textarea { resize: vertical; }
+    .app { max-width: 600px; margin: 0 auto; }
 
-        .btn-primary {
-            background: #E67E22;
-            color: white;
-            border: none;
-            padding: 13px 18px;
-            border-radius: 40px;
-            font-weight: 600;
-            font-size: 16px;
-            width: 100%;
-            cursor: pointer;
-            margin-top: 8px;
-        }
-        .btn-primary:active { background: #D35400; transform: scale(0.97); }
-        .btn-secondary {
-            background: #F1EDE8;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 40px;
-            font-weight: 500;
-            font-size: 14px;
-            color: #E67E22;
-            cursor: pointer;
-        }
-        .btn-small {
-            background: #E67E22;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 30px;
-            font-size: 12px;
-            color: white;
-            cursor: pointer;
-        }
-        .row-buttons { display: flex; gap: 12px; margin: 12px 0; }
-        .camera-box { background: #E8E3DA; border-radius: 24px; overflow: hidden; margin-top: 10px; }
-        video { width: 100%; display: block; max-height: 220px; }
-        .scan-result { background: #F4F0EA; padding: 10px 14px; border-radius: 22px; margin-top: 12px; }
-        .flex-between { display: flex; justify-content: space-between; align-items: center; }
-        .scanned-number { font-family: monospace; font-size: 14px; font-weight: 500; margin-top: 6px; word-break: break-all; }
-        .photo-preview { margin: 10px 0; border-radius: 20px; overflow: hidden; background: #F4F0EA; position: relative; }
-        .photo-preview img { width: 100%; display: block; max-height: 140px; object-fit: cover; }
-        .remove-photo { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 30px; padding: 4px 10px; font-size: 11px; cursor: pointer; }
+    /* Шапка */
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark { width: 34px; height: 34px; flex: none; }
+    .brand-name { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.2px; }
+    .brand-sub { margin: 1px 0 0; color: var(--muted); font-size: 13px; }
 
-        .section-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
-        .section-title h2 { font-size: 20px; font-weight: 600; color: #3A3A3A; }
-        .badge-count { background: #E8E3DA; padding: 3px 12px; border-radius: 30px; font-size: 12px; color: #7F6E5D; }
+    .lang {
+        display: inline-flex;
+        flex: none;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--surface);
+    }
+    .lang-btn {
+        padding: 6px 10px;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .3px;
+    }
+    .lang-btn + .lang-btn { border-left: 1px solid var(--line); }
+    .lang-btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
 
-        .cards-list { display: flex; flex-direction: column; gap: 14px; }
-        .card { background: white; border-radius: 24px; border: 1px solid #EFE8DF; overflow: hidden; }
-        .card-inner { padding: 18px; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .card-name { font-size: 18px; font-weight: 600; color: #2C2C2C; }
-        .card-type { background: #F4F0EA; padding: 4px 10px; border-radius: 30px; font-size: 10px; font-weight: 500; color: #E67E22; }
-        .card-number { font-family: monospace; background: #F8F6F2; padding: 10px 12px; border-radius: 18px; border: 1px dashed #E5DDD2; font-size: 13px; margin: 10px 0; word-break: break-all; }
-        .card-photo { margin: 10px 0; border-radius: 18px; overflow: hidden; cursor: pointer; }
-        .card-photo img { width: 100%; display: block; max-height: 130px; object-fit: cover; }
-        .barcode-tap { background: #F8F6F2; padding: 10px; border-radius: 18px; text-align: center; border: 1px solid #EFE8DF; cursor: pointer; margin: 10px 0; }
-        .barcode-tap svg { max-width: 100%; height: auto; }
-        .card-note { font-size: 12px; color: #9B8E7C; background: #F8F6F2; padding: 8px 12px; border-radius: 18px; border-left: 3px solid #E67E22; margin: 8px 0; }
-        .card-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #EFE8DF; }
-        .action-btn { background: none; border: none; padding: 6px 12px; border-radius: 30px; font-size: 13px; color: #7F6E5D; cursor: pointer; }
-        .delete-btn { color: #C26B54; }
-        .empty-state { background: white; border-radius: 28px; padding: 48px 24px; text-align: center; color: #B8956E; border: 1px solid #EFE8DF; }
+    /* Панели */
+    .panel {
+        margin-bottom: 28px;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+    }
+    .panel-title {
+        margin: 0 0 16px;
+        font-size: 15px;
+        font-weight: 650;
+    }
 
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
-            z-index: 1000; visibility: hidden; opacity: 0; transition: 0.2s;
-        }
-        .modal-overlay.active { visibility: visible; opacity: 1; }
-        .modal-box { background: white; width: 85%; max-width: 340px; border-radius: 44px; padding: 24px 20px; }
-        .modal-box input, .modal-box textarea { width: 100%; padding: 12px 15px; border-radius: 28px; border: 1px solid #E5DDD2; margin: 8px 0; font-size: 15px; }
-        .modal-actions { display: flex; gap: 12px; margin-top: 20px; }
+    /* Поля */
+    .field { margin-bottom: 14px; }
+    .field > label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--ink-2);
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .field input,
+    .field textarea,
+    .dialog input,
+    .dialog textarea {
+        display: block;
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #cfd4db;
+        border-radius: 6px;
+        background: #fff;
+        font-size: 14px;
+    }
+    .field input::placeholder,
+    .field textarea::placeholder,
+    .dialog input::placeholder,
+    .dialog textarea::placeholder { color: #9aa1ad; }
+    .field textarea { resize: vertical; }
+    .field input:focus,
+    .field textarea:focus,
+    .dialog input:focus,
+    .dialog textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(180, 84, 28, .14);
+    }
+    .field .error {
+        display: none;
+        margin-top: 5px;
+        color: var(--danger);
+        font-size: 12px;
+    }
+    .field.is-invalid input { border-color: var(--danger); }
+    .field.is-invalid .error { display: block; }
 
-        .fullscreen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.92); display: flex; flex-direction: column;
-            align-items: center; justify-content: center; z-index: 2000;
-            visibility: hidden; opacity: 0; transition: 0.2s;
-        }
-        .fullscreen.active { visibility: visible; opacity: 1; }
-        .fullscreen svg { width: 85%; background: white; padding: 20px; border-radius: 32px; }
-        .fullscreen img { max-width: 90%; max-height: 75%; border-radius: 24px; background: white; padding: 10px; }
-        .close-fs { margin-top: 30px; background: #E67E22; color: white; border: none; padding: 10px 28px; border-radius: 50px; font-size: 15px; cursor: pointer; }
+    /* Кнопки */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--ink-2);
+        font-size: 13px;
+        font-weight: 550;
+        white-space: nowrap;
+    }
+    .btn:hover { background: #f7f8fa; }
+    .btn-primary {
+        width: 100%;
+        height: 44px;
+        margin-top: 6px;
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-ghost {
+        height: 32px;
+        padding: 0 10px;
+        border-color: transparent;
+        background: none;
+        color: var(--ink-2);
+        font-size: 13px;
+    }
+    .btn-ghost:hover { background: var(--line-soft); }
+    .btn-danger { color: var(--danger); }
+    .btn-dark { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .btn-dark:hover { background: #2c3446; }
 
-        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #2C2C2C; color: #FFA559; padding: 8px 20px; border-radius: 50px; font-size: 13px; z-index: 3000; opacity: 0; transition: 0.2s; pointer-events: none; }
-        .camera-photo { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 1500; display: flex; flex-direction: column; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: 0.2s; }
-        .camera-photo.active { visibility: visible; opacity: 1; }
-        .camera-photo video { width: 100%; max-height: 70vh; object-fit: cover; }
-        .cam-controls { display: flex; gap: 30px; margin-top: 30px; }
-        .shutter-btn { background: #FFA559; width: 70px; height: 70px; border-radius: 50%; border: 3px solid white; cursor: pointer; }
-        .cancel-cam { background: #2C2C2C; border: none; padding: 12px 28px; border-radius: 50px; font-size: 16px; color: white; cursor: pointer; }
-    </style>
+    .icon {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .actions-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 4px;
+    }
+    .actions-grid .btn { width: 100%; }
+
+    /* Сканер и фото */
+    .camera-frame {
+        margin-top: 12px;
+        overflow: hidden;
+        border-radius: 6px;
+        background: #111;
+    }
+    .camera-frame video { display: block; width: 100%; max-height: 240px; object-fit: cover; }
+
+    .scan-result {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--bg);
+    }
+    .scan-label { color: var(--muted); font-size: 12px; }
+    .scan-value { margin-top: 2px; font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+
+    .photo-preview {
+        position: relative;
+        margin-top: 12px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+    }
+    .photo-preview img { display: block; width: 100%; max-height: 150px; object-fit: cover; }
+    .photo-preview .btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        height: 28px;
+        padding: 0 9px;
+        background: rgba(255, 255, 255, .96);
+        font-size: 12px;
+    }
+
+    .form-footer { margin-top: 18px; }
+
+    /* Список карт */
+    .list-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+    .list-title { margin: 0; font-size: 15px; font-weight: 650; }
+    .count {
+        min-width: 24px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--line-soft);
+        color: var(--muted);
+        font-size: 12px;
+        text-align: center;
+    }
+    .cards-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .card {
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+    }
+    .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 16px 0;
+    }
+    .card-name { font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+    .tag {
+        flex: none;
+        padding: 2px 7px;
+        border-radius: 4px;
+        background: var(--line-soft);
+        color: var(--ink-2);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .2px;
+    }
+    .card-number {
+        margin: 8px 16px 0;
+        color: var(--ink-2);
+        font-family: var(--mono);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+    .barcode {
+        display: block;
+        width: calc(100% - 32px);
+        margin: 12px 16px;
+        padding: 10px;
+        border: 1px solid var(--line-soft);
+        border-radius: 6px;
+        background: #fff;
+        cursor: zoom-in;
+    }
+    .barcode svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+    .card-photo {
+        display: block;
+        width: calc(100% - 32px);
+        margin: 0 16px 12px;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--line-soft);
+        border-radius: 6px;
+        background: none;
+        cursor: zoom-in;
+    }
+    .card-photo img { display: block; width: 100%; max-height: 130px; object-fit: cover; }
+    .card-note {
+        margin: 0 16px 12px;
+        padding: 8px 10px;
+        border-left: 2px solid var(--accent);
+        border-radius: 0 4px 4px 0;
+        background: var(--bg);
+        color: var(--ink-2);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+    .card-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 4px;
+        padding: 6px 10px;
+        border-top: 1px solid var(--line-soft);
+    }
+
+    .empty {
+        padding: 32px 16px;
+        border: 1px dashed #cfd4db;
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--muted);
+        text-align: center;
+    }
+
+    /* Диалог редактирования */
+    .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(17, 20, 28, .5);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .15s, visibility .15s;
+    }
+    .overlay.active { opacity: 1; visibility: visible; }
+    .dialog {
+        width: 100%;
+        max-width: 380px;
+        padding: 20px;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, .18);
+    }
+    .dialog h3 { margin: 0 0 16px; font-size: 16px; font-weight: 650; }
+    .dialog .field { margin-bottom: 12px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+    /* Полноэкранный просмотр */
+    .viewer {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 20px;
+        background: rgba(17, 20, 28, .94);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .15s, visibility .15s;
+    }
+    .viewer.active { opacity: 1; visibility: visible; }
+    .viewer-content {
+        max-width: 100%;
+        padding: 20px;
+        border-radius: 8px;
+        background: #fff;
+    }
+    .viewer-content img { display: block; max-width: 85vw; max-height: 70vh; }
+    .viewer-content svg { display: block; max-width: 85vw; height: auto; }
+
+    /* Камера для фото */
+    .camera {
+        position: fixed;
+        inset: 0;
+        z-index: 1500;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        padding: 16px;
+        background: #0d0f14;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .15s, visibility .15s;
+    }
+    .camera.active { opacity: 1; visibility: visible; }
+    .camera video { width: 100%; max-width: 560px; max-height: 70vh; object-fit: cover; border-radius: 6px; }
+    .camera-controls { display: flex; align-items: center; gap: 16px; }
+    .shutter {
+        width: 64px;
+        height: 64px;
+        padding: 0;
+        border: 3px solid #fff;
+        border-radius: 50%;
+        background: var(--accent);
+    }
+    .shutter:hover { background: var(--accent-hover); }
+
+    /* Уведомление */
+    .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        z-index: 3000;
+        max-width: calc(100% - 32px);
+        padding: 9px 14px;
+        border-radius: 6px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 13px;
+        transform: translate(-50%, 8px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 520px) {
+        body { padding: 20px 12px 40px; }
+        .actions-grid { grid-template-columns: 1fr; }
+        .panel { padding: 16px; }
+    }
+</style>
 </head>
 <body>
-<button class="lang-switch" id="langToggle">English</button>
 
 <div class="app">
-    <div class="header">
-        <div class="logo-container">
-            <div class="logo-text">💳 Shlepa Card</div>
-            <div class="logo-sub">система сохранения карт лояльности</div>
+    <header class="topbar">
+        <div class="brand">
+            <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true">
+                <rect width="34" height="34" rx="8" fill="#b4541c"/>
+                <rect x="8" y="10" width="18" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/>
+                <path d="M8 15h18" stroke="#fff" stroke-width="2"/>
+            </svg>
+            <div>
+                <h1 class="brand-name">Shlepa Card</h1>
+                <p class="brand-sub" data-i18n="tagline"></p>
+            </div>
         </div>
-        <div class="slogan">твои карты всегда с тобой</div>
-    </div>
-
-    <div class="form-card">
-        <div class="field"><label id="storeLabel">Магазин</label><input type="text" id="shopName" placeholder="Пример: Мелодия Здоровья"></div>
-        <div class="field"><label id="numberLabel">Номер карты</label><input type="text" id="cardNumber" placeholder="Введите или отсканируйте"></div>
-        <div class="field"><label id="photoLabel">Фото карты</label><button type="button" class="btn-secondary" id="openPhotoBtn" style="width:100%;">📷 Сделать фото</button>
-            <div id="photoPreview" style="display:none;" class="photo-preview"><img id="photoImg" alt="Фото"><button id="removePhoto" class="remove-photo">✖️ Удалить</button></div>
+        <div class="lang" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang="ru" aria-pressed="true">RU</button>
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <div class="field"><label id="noteLabel">Заметка</label><textarea id="note" rows="2" placeholder="Бонусы, срок действия..."></textarea></div>
-        <div class="row-buttons"><button class="btn-secondary" id="startScan" style="flex:1;">📷 Сканировать</button><button class="btn-secondary" id="stopScan" style="display:none; flex:1;">⏹️ Закрыть</button></div>
-        <div id="cameraBlock" style="display:none;" class="camera-box"><video id="scanVideo" autoplay playsinline muted></video></div>
-        <div id="scanRes" style="display:none;" class="scan-result"><div class="flex-between"><span id="scannedLabel">✅ Отсканировано:</span><button id="applyScan" class="btn-small">Вставить</button></div><div id="scannedText" class="scanned-number">—</div></div>
-        <button class="btn-primary" id="addCard">➕ Добавить карту</button>
-    </div>
+    </header>
 
-    <div class="section-title"><h2 id="myCardsTitle">Мои карты</h2><span class="badge-count" id="cardsCount">0</span></div>
+    <section class="panel" aria-labelledby="formTitle">
+        <h2 class="panel-title" id="formTitle" data-i18n="formTitle"></h2>
+
+        <div class="field" id="fieldStore">
+            <label for="shopName" data-i18n="store"></label>
+            <input type="text" id="shopName" autocomplete="off" data-i18n-placeholder="storePh">
+            <p class="error" id="errStore" role="alert"></p>
+        </div>
+
+        <div class="field" id="fieldNumber">
+            <label for="cardNumber" data-i18n="number"></label>
+            <input type="text" id="cardNumber" autocomplete="off" inputmode="text" data-i18n-placeholder="numberPh">
+            <p class="error" id="errNumber" role="alert"></p>
+        </div>
+
+        <div class="actions-grid">
+            <button type="button" class="btn" id="startScan" data-icon="scan"><span data-i18n="scan"></span></button>
+            <button type="button" class="btn" id="stopScan" hidden data-icon="close"><span data-i18n="stopScan"></span></button>
+            <button type="button" class="btn" id="openPhotoBtn" data-icon="camera"><span data-i18n="photoBtn"></span></button>
+        </div>
+
+        <div id="cameraBlock" class="camera-frame" hidden>
+            <video id="scanVideo" autoplay playsinline muted></video>
+        </div>
+
+        <div id="scanResult" class="scan-result" hidden>
+            <div>
+                <div class="scan-label" data-i18n="scanned"></div>
+                <div class="scan-value" id="scannedValue"></div>
+            </div>
+            <button type="button" class="btn" id="applyScan" data-i18n="apply"></button>
+        </div>
+
+        <div id="photoPreview" class="photo-preview" hidden>
+            <img id="photoImg" alt="">
+            <button type="button" class="btn" id="removePhoto" data-icon="close"><span data-i18n="removePhoto"></span></button>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+            <label for="note" data-i18n="note"></label>
+            <textarea id="note" rows="2" data-i18n-placeholder="notePh"></textarea>
+        </div>
+
+        <div class="form-footer">
+            <button type="button" class="btn btn-primary" id="addCard" data-i18n="add"></button>
+        </div>
+    </section>
+
+    <div class="list-head">
+        <h2 class="list-title" data-i18n="myCards"></h2>
+        <span class="count" id="cardsCount">0</span>
+    </div>
     <div id="cardsList" class="cards-list"></div>
 </div>
 
-<div id="editModal" class="modal-overlay"><div class="modal-box"><h3 style="margin-bottom:12px;" id="editTitle">Редактировать</h3><input type="text" id="editName" placeholder="Название"><input type="text" id="editNumber" placeholder="Номер"><textarea id="editNote" rows="2" placeholder="Заметка"></textarea><div class="modal-actions"><button class="btn-secondary" id="cancelEdit">Отмена</button><button class="btn-primary" id="saveEdit" style="margin:0;">Сохранить</button></div></div></div>
+<div id="editModal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="dialog">
+        <h3 id="editTitle" data-i18n="editTitle"></h3>
+        <div class="field"><label for="editName" data-i18n="store"></label><input type="text" id="editName"></div>
+        <div class="field"><label for="editNumber" data-i18n="number"></label><input type="text" id="editNumber"></div>
+        <div class="field"><label for="editNote" data-i18n="note"></label><textarea id="editNote" rows="2"></textarea></div>
+        <div class="dialog-actions">
+            <button type="button" class="btn" id="cancelEdit" data-i18n="cancel"></button>
+            <button type="button" class="btn btn-dark" id="saveEdit" data-i18n="save"></button>
+        </div>
+    </div>
+</div>
 
-<div id="fullscreenModal" class="fullscreen"><div id="fsContent"></div><button class="close-fs" id="closeFs">✖️ Закрыть</button></div>
-<div id="photoCamera" class="camera-photo"><video id="photoVideo" autoplay playsinline muted></video><div class="cam-controls"><button class="shutter-btn" id="shutterBtn"></button><button class="cancel-cam" id="cancelCamBtn">Отмена</button></div></div>
-<div id="toastMsg" class="toast">✅ Готово</div>
+<div id="viewer" class="viewer" role="dialog" aria-modal="true">
+    <div class="viewer-content" id="viewerContent"></div>
+    <button type="button" class="btn" id="closeViewer" data-icon="close"><span data-i18n="close"></span></button>
+</div>
+
+<div id="photoCamera" class="camera" role="dialog" aria-modal="true">
+    <video id="photoVideo" autoplay playsinline muted></video>
+    <div class="camera-controls">
+        <button type="button" class="shutter" id="shutterBtn" data-i18n-aria="shutter"></button>
+        <button type="button" class="btn" id="cancelCamBtn" data-i18n="cancel"></button>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-    // Языковые строки
-    const lang = {
+    const LANG_KEY = 'shlepa_lang';
+    const STORAGE_KEY = 'shlepa_card_data';
+
+    const STRINGS = {
         ru: {
-            tagline: "система сохранения карт лояльности", slogan: "твои карты всегда с тобой",
-            store: "Магазин", storePlaceholder: "Пример: Мелодия Здоровья",
-            number: "Номер карты", numberPlaceholder: "Введите или отсканируйте",
-            photo: "Фото карты", photoBtn: "📷 Сделать фото",
-            note: "Заметка", notePlaceholder: "Бонусы, срок действия...",
-            scanBtn: "📷 Сканировать", stopScan: "⏹️ Закрыть", scanned: "✅ Отсканировано:", apply: "Вставить",
-            addBtn: "➕ Добавить карту", myCards: "Мои карты", edit: "Редактировать", cancel: "Отмена", save: "Сохранить",
-            empty: "✨ Нет карт. Добавьте первую", deleteConfirm: "Удалить карту?", photoAdded: "📸 Фото добавлено", done: "✅ Готово",
-            removePhoto: "Удалить", close: "✖️ Закрыть", cancelPhoto: "Отмена"
+            tagline: 'Хранение карт лояльности на устройстве',
+            formTitle: 'Новая карта',
+            store: 'Магазин',
+            storePh: 'Например, «Мелодия здоровья»',
+            number: 'Номер карты',
+            numberPh: 'Введите вручную или отсканируйте',
+            photoBtn: 'Сфотографировать',
+            scan: 'Сканировать',
+            stopScan: 'Остановить',
+            scanned: 'Распознанный номер',
+            apply: 'Вставить',
+            removePhoto: 'Удалить фото',
+            note: 'Заметка',
+            notePh: 'Бонусы, срок действия',
+            add: 'Добавить карту',
+            myCards: 'Сохранённые карты',
+            empty: 'Карт пока нет. Добавьте первую карту выше.',
+            edit: 'Изменить',
+            delete: 'Удалить',
+            deleteConfirm: 'Удалить карту «{name}»?',
+            editTitle: 'Изменение карты',
+            cancel: 'Отмена',
+            save: 'Сохранить',
+            close: 'Закрыть',
+            shutter: 'Сделать снимок',
+            errStore: 'Укажите название магазина',
+            errNumber: 'Укажите номер карты',
+            photoAdded: 'Фото добавлено',
+            noCamera: 'Нет доступа к камере',
+            noScanner: 'Сканирование в этом браузере недоступно. Введите номер вручную.',
+            cardSaved: 'Карта сохранена',
+            viewBarcode: 'Открыть штрихкод на весь экран',
+            viewPhoto: 'Открыть фото на весь экран',
+            typeLabel: 'Тип'
         },
         en: {
-            tagline: "loyalty cards storage system", slogan: "your cards are always with you",
-            store: "Store", storePlaceholder: "Example: Target, Walmart, CVS",
-            number: "Card number", numberPlaceholder: "Enter or scan",
-            photo: "Card photo", photoBtn: "📷 Take photo",
-            note: "Note", notePlaceholder: "Bonuses, expiration date...",
-            scanBtn: "📷 Scan barcode", stopScan: "⏹️ Close", scanned: "✅ Scanned:", apply: "Insert",
-            addBtn: "➕ Add card", myCards: "My cards", edit: "Edit", cancel: "Cancel", save: "Save",
-            empty: "✨ No cards. Add your first one", deleteConfirm: "Delete card?", photoAdded: "📸 Photo added", done: "✅ Done",
-            removePhoto: "Remove", close: "✖️ Close", cancelPhoto: "Cancel"
+            tagline: 'Loyalty cards stored on this device',
+            formTitle: 'New card',
+            store: 'Store',
+            storePh: 'For example, Target or CVS',
+            number: 'Card number',
+            numberPh: 'Type it in or scan',
+            photoBtn: 'Take photo',
+            scan: 'Scan barcode',
+            stopScan: 'Stop scanning',
+            scanned: 'Detected number',
+            apply: 'Use number',
+            removePhoto: 'Remove photo',
+            note: 'Note',
+            notePh: 'Points, expiry date',
+            add: 'Add card',
+            myCards: 'Saved cards',
+            empty: 'No cards yet. Add your first card above.',
+            edit: 'Edit',
+            delete: 'Delete',
+            deleteConfirm: 'Delete card "{name}"?',
+            editTitle: 'Edit card',
+            cancel: 'Cancel',
+            save: 'Save',
+            close: 'Close',
+            shutter: 'Take photo',
+            errStore: 'Enter the store name',
+            errNumber: 'Enter the card number',
+            photoAdded: 'Photo added',
+            noCamera: 'Camera access denied',
+            noScanner: 'Scanning is not supported in this browser. Enter the number manually.',
+            cardSaved: 'Card saved',
+            viewBarcode: 'Show barcode full screen',
+            viewPhoto: 'Show photo full screen',
+            typeLabel: 'Type'
         }
     };
-    
-    let currentLang = 'ru';
-    
-    function updateUILanguage() {
-        const t = lang[currentLang];
-        document.querySelector('.logo-sub').innerText = t.tagline;
-        document.querySelector('.slogan').innerText = t.slogan;
-        document.getElementById('storeLabel').innerText = t.store;
-        document.getElementById('numberLabel').innerText = t.number;
-        document.getElementById('photoLabel').innerText = t.photo;
-        document.getElementById('openPhotoBtn').innerHTML = t.photoBtn;
-        document.getElementById('noteLabel').innerText = t.note;
-        document.getElementById('startScan').innerHTML = t.scanBtn;
-        document.getElementById('stopScan').innerHTML = t.stopScan;
-        document.getElementById('scannedLabel').innerHTML = t.scanned;
-        document.getElementById('applyScan').innerHTML = t.apply;
-        document.getElementById('addCard').innerHTML = t.addBtn;
-        document.getElementById('myCardsTitle').innerText = t.myCards;
-        document.getElementById('editTitle').innerText = t.edit;
-        document.getElementById('cancelEdit').innerText = t.cancel;
-        document.getElementById('saveEdit').innerText = t.save;
-        document.getElementById('langToggle').innerText = currentLang === 'ru' ? 'English' : 'Русский';
-        document.getElementById('shopName').placeholder = t.storePlaceholder;
-        document.getElementById('cardNumber').placeholder = t.numberPlaceholder;
-        document.getElementById('note').placeholder = t.notePlaceholder;
-        document.getElementById('editName').placeholder = t.store;
-        document.getElementById('editNumber').placeholder = t.number;
-        document.getElementById('editNote').placeholder = t.notePlaceholder;
-        document.getElementById('removePhoto').innerHTML = `✖️ ${t.removePhoto}`;
-        document.getElementById('closeFs').innerHTML = t.close;
-        document.getElementById('cancelCamBtn').innerHTML = t.cancelPhoto;
-        renderCards();
-    }
-    
-    document.getElementById('langToggle').addEventListener('click', () => {
-        currentLang = currentLang === 'ru' ? 'en' : 'ru';
-        updateUILanguage();
-    });
-    
-    // ОСНОВНАЯ ЛОГИКА
-    const STORAGE_KEY = 'shlepa_card_data';
+
+    const ICONS = {
+        scan: '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 12h10"/>',
+        camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+        edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+        trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+        close: '<path d="M6 6l12 12M18 6L6 18"/>'
+    };
+
+    let lang = 'ru';
+    try { lang = localStorage.getItem(LANG_KEY) || 'ru'; } catch (e) {}
+
     let cards = [];
-    
-    const shopInput = document.getElementById('shopName');
-    const numberInput = document.getElementById('cardNumber');
-    const noteArea = document.getElementById('note');
-    const addBtn = document.getElementById('addCard');
-    const cardsContainer = document.getElementById('cardsList');
-    const cardsCountSpan = document.getElementById('cardsCount');
-    
-    const openPhotoBtn = document.getElementById('openPhotoBtn');
-    const photoCameraDiv = document.getElementById('photoCamera');
-    const photoVideo = document.getElementById('photoVideo');
-    const shutter = document.getElementById('shutterBtn');
-    const cancelCam = document.getElementById('cancelCamBtn');
-    const photoPreviewDiv = document.getElementById('photoPreview');
-    const photoImg = document.getElementById('photoImg');
-    const removePhotoBtn = document.getElementById('removePhoto');
-    let photoStream = null;
-    let currentPhoto = null;
-    
-    const editModal = document.getElementById('editModal');
-    const editName = document.getElementById('editName');
-    const editNumber = document.getElementById('editNumber');
-    const editNote = document.getElementById('editNote');
-    const cancelEdit = document.getElementById('cancelEdit');
-    const saveEdit = document.getElementById('saveEdit');
     let editId = null;
-    
-    const fsDiv = document.getElementById('fullscreenModal');
-    const fsContent = document.getElementById('fsContent');
-    const closeFs = document.getElementById('closeFs');
-    const toast = document.getElementById('toastMsg');
-    
-    function showToast(msg) { toast.innerText = msg; toast.style.opacity = '1'; setTimeout(() => toast.style.opacity = '0', 1800); }
-    
-    function getFormat(code) {
-        let clean = code.toString().replace(/\D/g, '');
-        if (clean.length === 8) return { name: "EAN-8", js: "ean8" };
-        if (clean.length === 12) return { name: "UPC", js: "upc" };
-        if (clean.length === 13) return { name: "EAN-13", js: "ean13" };
-        return { name: "CODE128", js: "code128" };
+    let currentPhoto = null;
+    let photoStream = null;
+    let scanStream = null;
+    let scanFrameId = null;
+    let detector = null;
+    let lastScanned = '';
+
+    const $ = (id) => document.getElementById(id);
+
+    const shopInput = $('shopName');
+    const numberInput = $('cardNumber');
+    const noteInput = $('note');
+    const cardsList = $('cardsList');
+    const cardsCount = $('cardsCount');
+    const editModal = $('editModal');
+    const editName = $('editName');
+    const editNumber = $('editNumber');
+    const editNote = $('editNote');
+    const viewer = $('viewer');
+    const viewerContent = $('viewerContent');
+    const photoCamera = $('photoCamera');
+    const photoVideo = $('photoVideo');
+    const photoPreview = $('photoPreview');
+    const photoImg = $('photoImg');
+    const cameraBlock = $('cameraBlock');
+    const scanVideo = $('scanVideo');
+    const startScanBtn = $('startScan');
+    const stopScanBtn = $('stopScan');
+    const scanResult = $('scanResult');
+    const scannedValue = $('scannedValue');
+
+    // ---------- Вспомогательные функции ----------
+
+    function t(key, vars = {}) {
+        let s = (STRINGS[lang] || STRINGS.ru)[key] ?? key;
+        for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+        return s;
     }
-    
-    function renderBarcode(containerId, code, type) {
-        let el = document.getElementById(containerId);
-        if (!el) return;
-        el.innerHTML = '';
-        try { JsBarcode(el, code.toString(), { format: type, width: 2, height: 45, displayValue: true, fontSize: 12, margin: 4, background: "#fff", lineColor: "#2C2C2C" }); } catch(e) {}
-    }
-    
-    function showFullscreenPhoto(photoData) { fsContent.innerHTML = ''; let img = document.createElement('img'); img.src = photoData; fsContent.appendChild(img); fsDiv.classList.add('active'); }
-    function showFullscreenBarcode(number, type) {
-        fsContent.innerHTML = '';
-        let wrap = document.createElement('div'); wrap.style.background = 'white'; wrap.style.padding = '20px'; wrap.style.borderRadius = '28px';
-        let svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("id", "fs_svg"); wrap.appendChild(svg); fsContent.appendChild(wrap);
-        try { JsBarcode("#fs_svg", number.toString(), { format: type, width: 3, height: 100, displayValue: true, fontSize: 18, margin: 15, background: "#fff", lineColor: "#2C2C2C" }); fsDiv.classList.add('active'); } catch(e) {}
-    }
-    closeFs.onclick = () => fsDiv.classList.remove('active');
-    fsDiv.onclick = (e) => { if (e.target === fsDiv) fsDiv.classList.remove('active'); };
-    
-    function saveToLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); }
-    
-    function loadCards() {
-        let stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) { try { cards = JSON.parse(stored); if (!Array.isArray(cards)) cards = []; } catch(e) { cards = []; } }
-        else { cards = []; }
-        renderCards();
-    }
-    
-    function renderCards() {
-        const t = lang[currentLang];
-        cardsCountSpan.innerText = cards.length;
-        if (cards.length === 0) { cardsContainer.innerHTML = `<div class="empty-state">✨ ${t.empty}</div>`; return; }
-        let html = '';
-        cards.forEach(card => {
-            let fmt = getFormat(card.number);
-            let hasPhoto = card.photo && card.photo.startsWith('data:');
-            html += `<div class="card"><div class="card-inner" id="card_${card.id}"><div class="card-header"><span class="card-name">${escapeHtml(card.name)}</span><span class="card-type">${fmt.name}</span></div><div class="card-number">${escapeHtml(card.number)}</div>${hasPhoto ? `<div class="card-photo" onclick="viewPhoto('${card.id}')"><img src="${card.photo}" loading="lazy"></div>` : ''}<div class="barcode-tap" onclick="viewBarcode('${escapeHtml(card.number)}', '${fmt.js}')"><svg id="bc_${card.id}"></svg></div>${card.note ? `<div class="card-note">📌 ${escapeHtml(card.note)}</div>` : ''}<div class="card-actions"><button class="action-btn editCard" data-id="${card.id}">✏️ ${t.edit}</button><button class="action-btn delete-btn deleteCard" data-id="${card.id}">🗑️ ${t.deleteConfirm.split('?')[0]}</button></div></div></div>`;
-        });
-        cardsContainer.innerHTML = html;
-        cards.forEach(card => { let fmt = getFormat(card.number); renderBarcode(`bc_${card.id}`, card.number, fmt.js); });
-        document.querySelectorAll('.editCard').forEach(btn => { btn.onclick = () => { let id = Number(btn.dataset.id); let card = cards.find(c => c.id === id); if (card) { editId = id; editName.value = card.name; editNumber.value = card.number; editNote.value = card.note || ''; editModal.classList.add('active'); } }; });
-        document.querySelectorAll('.deleteCard').forEach(btn => { btn.onclick = () => { let id = Number(btn.dataset.id); if (confirm(t.deleteConfirm)) { cards = cards.filter(c => c.id !== id); saveToLocal(); renderCards(); } }; });
-    }
-    
-    window.viewPhoto = (cardId) => { let card = cards.find(c => c.id == cardId); if (card && card.photo) showFullscreenPhoto(card.photo); };
-    window.viewBarcode = (number, type) => { showFullscreenBarcode(number, type); };
-    
-    function addCard() {
-        let name = shopInput.value.trim();
-        let number = numberInput.value.trim();
-        let note = noteArea.value.trim();
-        if (!name) { alert(lang[currentLang].store); return; }
-        if (!number) { alert(lang[currentLang].number); return; }
-        cards.unshift({ id: Date.now() + Math.random() * 10000, name, number, note, photo: currentPhoto || null });
-        saveToLocal();
-        renderCards();
-        shopInput.value = ''; numberInput.value = ''; noteArea.value = '';
-        currentPhoto = null; photoPreviewDiv.style.display = 'none'; photoImg.src = '';
-    }
-    addBtn.onclick = addCard;
-    cancelEdit.onclick = () => editModal.classList.remove('active');
-    saveEdit.onclick = () => {
-        if (editId) {
-            let idx = cards.findIndex(c => c.id === editId);
-            if (idx !== -1) {
-                cards[idx].name = editName.value.trim() || "Card";
-                cards[idx].number = editNumber.value.trim() || "0000";
-                cards[idx].note = editNote.value.trim();
-                saveToLocal(); renderCards();
-            }
+
+    function h(tag, props = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(props)) {
+            if (key === 'class') node.className = value;
+            else if (key === 'text') node.textContent = value;
+            else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+            else node.setAttribute(key, value);
         }
-        editModal.classList.remove('active');
-    };
-    
-    async function openPhotoCam() {
-        try {
-            let stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-            photoVideo.srcObject = stream; photoStream = stream; photoCameraDiv.classList.add('active');
-        } catch(e) { alert("Нет доступа к камере"); }
+        node.append(...children.filter(Boolean));
+        return node;
     }
+
+    function iconEl(name) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', 'icon');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = ICONS[name];
+        return svg;
+    }
+
+    function toast(message) {
+        const el = $('toast');
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function getFormat(code) {
+        const value = String(code).trim();
+        if (/^\d+$/.test(value)) {
+            if (value.length === 8) return { label: 'EAN-8', js: 'EAN8' };
+            if (value.length === 12) return { label: 'UPC', js: 'UPC' };
+            if (value.length === 13) return { label: 'EAN-13', js: 'EAN13' };
+        }
+        return { label: 'CODE128', js: 'CODE128' };
+    }
+
+    function drawBarcode(svg, value, format, options) {
+        const base = { displayValue: true, background: '#ffffff', lineColor: '#1c2230', margin: 4, ...options };
+        try {
+            JsBarcode(svg, String(value), { ...base, format: format.js });
+        } catch (e) {
+            // Номер не проходит контрольную сумму нужного формата: рисуем как CODE128
+            try { JsBarcode(svg, String(value), { ...base, format: 'CODE128' }); } catch (err) {}
+        }
+    }
+
+    function setFieldError(input, key) {
+        const field = input.closest('.field');
+        field.classList.add('is-invalid');
+        field.querySelector('.error').textContent = t(key);
+    }
+
+    function clearFieldErrors() {
+        document.querySelectorAll('.field.is-invalid').forEach(f => f.classList.remove('is-invalid'));
+    }
+
+    // ---------- Хранение ----------
+
+    function saveCards() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); } catch (e) {}
+    }
+
+    function loadCards() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            cards = Array.isArray(parsed) ? parsed.filter(c => c && c.name && c.number) : [];
+        } catch (e) {
+            cards = [];
+        }
+    }
+
+    // ---------- Отрисовка списка ----------
+
+    function renderCards() {
+        cardsCount.textContent = cards.length;
+        cardsList.replaceChildren();
+
+        if (cards.length === 0) {
+            cardsList.append(h('div', { class: 'empty', text: t('empty') }));
+            return;
+        }
+
+        for (const card of cards) cardsList.append(buildCard(card));
+    }
+
+    function buildCard(card) {
+        const format = getFormat(card.number);
+
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        drawBarcode(svg, card.number, format, { width: 2, height: 45, fontSize: 12 });
+
+        const hasPhoto = typeof card.photo === 'string' && card.photo.startsWith('data:');
+
+        return h('article', { class: 'card' },
+            h('div', { class: 'card-head' },
+                h('span', { class: 'card-name', text: card.name }),
+                h('span', { class: 'tag', text: format.label })
+            ),
+            h('div', { class: 'card-number', text: card.number }),
+            hasPhoto
+                ? h('button', { type: 'button', class: 'card-photo', title: t('viewPhoto'), onclick: () => showPhoto(card.photo) },
+                    h('img', { src: card.photo, alt: card.name, loading: 'lazy' }))
+                : null,
+            h('button', { type: 'button', class: 'barcode', title: t('viewBarcode'), onclick: () => showBarcode(card.number, format) }, svg),
+            card.note ? h('div', { class: 'card-note', text: card.note }) : null,
+            h('div', { class: 'card-foot' },
+                h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => openEdit(card) }, iconEl('edit'), t('edit')),
+                h('button', { type: 'button', class: 'btn btn-ghost btn-danger', onclick: () => removeCard(card.id) }, iconEl('trash'), t('delete'))
+            )
+        );
+    }
+
+    // ---------- Карты: добавление, изменение, удаление ----------
+
+    function addCard() {
+        clearFieldErrors();
+        const name = shopInput.value.trim();
+        const number = numberInput.value.trim();
+        let valid = true;
+
+        if (!name) { setFieldError(shopInput, 'errStore'); valid = false; }
+        if (!number) { setFieldError(numberInput, 'errNumber'); valid = false; }
+        if (!valid) return;
+
+        cards.unshift({
+            id: Date.now() + Math.random(),
+            name,
+            number,
+            note: noteInput.value.trim(),
+            photo: currentPhoto
+        });
+        saveCards();
+        renderCards();
+
+        shopInput.value = '';
+        numberInput.value = '';
+        noteInput.value = '';
+        clearPhoto();
+        toast(t('cardSaved'));
+    }
+
+    function openEdit(card) {
+        editId = card.id;
+        editName.value = card.name;
+        editNumber.value = card.number;
+        editNote.value = card.note || '';
+        editModal.classList.add('active');
+        editName.focus();
+    }
+
+    function closeEdit() {
+        editModal.classList.remove('active');
+        editId = null;
+    }
+
+    function saveEdit() {
+        const card = cards.find(c => c.id === editId);
+        if (card) {
+            card.name = editName.value.trim() || card.name;
+            card.number = editNumber.value.trim() || card.number;
+            card.note = editNote.value.trim();
+            saveCards();
+            renderCards();
+        }
+        closeEdit();
+    }
+
+    function removeCard(id) {
+        const card = cards.find(c => c.id === id);
+        if (!card) return;
+        if (!confirm(t('deleteConfirm', { name: card.name }))) return;
+        cards = cards.filter(c => c.id !== id);
+        saveCards();
+        renderCards();
+    }
+
+    // ---------- Полноэкранный просмотр ----------
+
+    function showPhoto(src) {
+        viewerContent.replaceChildren(h('img', { src, alt: '' }));
+        viewer.classList.add('active');
+    }
+
+    function showBarcode(number, format) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        viewerContent.replaceChildren(svg);
+        drawBarcode(svg, number, format, { width: 3, height: 100, fontSize: 18, margin: 15 });
+        viewer.classList.add('active');
+    }
+
+    function closeViewer() {
+        viewer.classList.remove('active');
+    }
+
+    // ---------- Фото карты ----------
+
+    async function openPhotoCamera() {
+        stopScanner();
+        try {
+            photoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            photoVideo.srcObject = photoStream;
+            photoCamera.classList.add('active');
+        } catch (e) {
+            toast(t('noCamera'));
+        }
+    }
+
     function takePhoto() {
-        let canvas = document.createElement('canvas');
-        canvas.width = photoVideo.videoWidth; canvas.height = photoVideo.videoHeight;
+        const canvas = document.createElement('canvas');
+        canvas.width = photoVideo.videoWidth;
+        canvas.height = photoVideo.videoHeight;
         canvas.getContext('2d').drawImage(photoVideo, 0, 0);
         currentPhoto = canvas.toDataURL('image/jpeg', 0.85);
-        photoImg.src = currentPhoto; photoPreviewDiv.style.display = 'block';
-        closePhotoCam(); showToast(lang[currentLang].photoAdded);
+        photoImg.src = currentPhoto;
+        photoPreview.hidden = false;
+        closePhotoCamera();
+        toast(t('photoAdded'));
     }
-    function closePhotoCam() {
-        if (photoStream) { photoStream.getTracks().forEach(t => t.stop()); photoStream = null; }
-        photoVideo.srcObject = null; photoCameraDiv.classList.remove('active');
+
+    function closePhotoCamera() {
+        if (photoStream) {
+            photoStream.getTracks().forEach(track => track.stop());
+            photoStream = null;
+        }
+        photoVideo.srcObject = null;
+        photoCamera.classList.remove('active');
     }
-    openPhotoBtn.onclick = openPhotoCam;
-    shutter.onclick = takePhoto;
-    cancelCam.onclick = closePhotoCam;
-    removePhotoBtn.onclick = () => { currentPhoto = null; photoPreviewDiv.style.display = 'none'; photoImg.src = ''; };
-    
-    let scanStream = null, scanLoop = null, detector = null;
-    const scanVideo = document.getElementById('scanVideo');
-    const cameraBlock = document.getElementById('cameraBlock');
-    const startScan = document.getElementById('startScan');
-    const stopScan = document.getElementById('stopScan');
-    const scanRes = document.getElementById('scanRes');
-    const scannedTextSpan = document.getElementById('scannedText');
-    const applyScan = document.getElementById('applyScan');
-    let lastScanned = '';
-    
+
+    function clearPhoto() {
+        currentPhoto = null;
+        photoImg.removeAttribute('src');
+        photoPreview.hidden = true;
+    }
+
+    // ---------- Сканирование штрихкода ----------
+
     async function startScanner() {
+        if (!('BarcodeDetector' in window)) {
+            toast(t('noScanner'));
+            return;
+        }
+        closePhotoCamera();
+        stopScanner();
         try {
-            if (scanStream) stopScanner();
-            let stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-            scanVideo.srcObject = stream; scanStream = stream;
-            cameraBlock.style.display = 'block'; startScan.style.display = 'none'; stopScan.style.display = 'flex'; scanRes.style.display = 'none';
-            if ('BarcodeDetector' in window) { detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e'] }); scanLoopFunc(); }
-            else { alert("Сканер не поддерживается"); }
-        } catch(e) { alert("Нет доступа к камере"); }
+            scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            scanVideo.srcObject = scanStream;
+            detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39'] });
+            lastScanned = '';
+            cameraBlock.hidden = false;
+            scanResult.hidden = true;
+            startScanBtn.hidden = true;
+            stopScanBtn.hidden = false;
+            scanFrameId = requestAnimationFrame(scanFrame);
+        } catch (e) {
+            toast(t('noCamera'));
+        }
     }
-    async function scanLoopFunc() {
-        if (!detector || !scanVideo.videoWidth) { scanLoop = requestAnimationFrame(scanLoopFunc); return; }
+
+    async function scanFrame() {
+        if (!detector || !scanVideo.videoWidth) {
+            scanFrameId = requestAnimationFrame(scanFrame);
+            return;
+        }
         try {
-            let codes = await detector.detect(scanVideo);
+            const codes = await detector.detect(scanVideo);
             if (codes.length > 0 && codes[0].rawValue !== lastScanned) {
                 lastScanned = codes[0].rawValue;
-                scannedTextSpan.innerText = lastScanned;
-                scanRes.style.display = 'block';
+                scannedValue.textContent = lastScanned;
+                scanResult.hidden = false;
                 if (navigator.vibrate) navigator.vibrate(50);
-                setTimeout(() => stopScanner(), 700);
+                stopScanner();
                 return;
             }
-        } catch(e) {}
-        scanLoop = requestAnimationFrame(scanLoopFunc);
+        } catch (e) {}
+        if (detector) scanFrameId = requestAnimationFrame(scanFrame);
     }
+
     function stopScanner() {
-        if (scanLoop) cancelAnimationFrame(scanLoop);
-        if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
-        scanVideo.srcObject = null; cameraBlock.style.display = 'none';
-        startScan.style.display = 'flex'; stopScan.style.display = 'none'; detector = null;
+        if (scanFrameId) cancelAnimationFrame(scanFrameId);
+        scanFrameId = null;
+        if (scanStream) {
+            scanStream.getTracks().forEach(track => track.stop());
+            scanStream = null;
+        }
+        scanVideo.srcObject = null;
+        detector = null;
+        cameraBlock.hidden = true;
+        startScanBtn.hidden = false;
+        stopScanBtn.hidden = true;
     }
-    startScan.onclick = startScanner; stopScan.onclick = stopScanner;
-    applyScan.onclick = () => { if (lastScanned) { numberInput.value = lastScanned; scanRes.style.display = 'none'; lastScanned = ''; } };
-    
-    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;')); }
-    
-    loadCards();
-    updateUILanguage();
+
+    function applyScannedValue() {
+        if (!lastScanned) return;
+        numberInput.value = lastScanned;
+        clearFieldErrors();
+        scanResult.hidden = true;
+        lastScanned = '';
+    }
+
+    // ---------- Язык ----------
+
+    function applyStrings() {
+        document.documentElement.lang = lang;
+        document.title = lang === 'ru'
+            ? 'Shlepa Card — карты лояльности'
+            : 'Shlepa Card — loyalty cards';
+
+        document.querySelectorAll('[data-i18n]').forEach(node => {
+            node.textContent = t(node.dataset.i18n);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(node => {
+            node.placeholder = t(node.dataset.i18nPlaceholder);
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach(node => {
+            node.setAttribute('aria-label', t(node.dataset.i18nAria));
+        });
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
+        });
+
+        clearFieldErrors();
+        renderCards();
+    }
+
+    function setLanguage(next) {
+        lang = next;
+        try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+        applyStrings();
+    }
+
+    // ---------- Инициализация ----------
+
+    function init() {
+        document.querySelectorAll('[data-icon]').forEach(btn => btn.prepend(iconEl(btn.dataset.icon)));
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+        });
+
+        document.querySelectorAll('.field input, .field textarea').forEach(input => {
+            input.addEventListener('input', () => {
+                const field = input.closest('.field');
+                field.classList.remove('is-invalid');
+            });
+        });
+
+        $('addCard').addEventListener('click', addCard);
+        $('cancelEdit').addEventListener('click', closeEdit);
+        $('saveEdit').addEventListener('click', saveEdit);
+        editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEdit(); });
+
+        $('closeViewer').addEventListener('click', closeViewer);
+        viewer.addEventListener('click', (e) => { if (e.target === viewer) closeViewer(); });
+
+        $('openPhotoBtn').addEventListener('click', openPhotoCamera);
+        $('shutterBtn').addEventListener('click', takePhoto);
+        $('cancelCamBtn').addEventListener('click', closePhotoCamera);
+        $('removePhoto').addEventListener('click', clearPhoto);
+
+        startScanBtn.addEventListener('click', startScanner);
+        stopScanBtn.addEventListener('click', stopScanner);
+        $('applyScan').addEventListener('click', applyScannedValue);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            closeViewer();
+            closeEdit();
+            closePhotoCamera();
+        });
+
+        loadCards();
+        applyStrings();
+    }
+
+    init();
 </script>
 </body>
 </html>
